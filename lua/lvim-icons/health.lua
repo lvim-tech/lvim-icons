@@ -8,10 +8,8 @@
 --
 ---@module "lvim-icons.health"
 
-local config = require("lvim-icons.config")
-local resolve = require("lvim-icons.resolve")
-local svg = require("lvim-icons.svg")
-local highlights = require("lvim-icons.highlights")
+-- Set by `M.check()` once lvim-utils is known to be there: these modules need it to load.
+local config, resolve, svg, highlights
 
 local M = {}
 
@@ -109,7 +107,7 @@ local function check_deps(health)
     if pcall(require, "lvim-utils.colors") then
         health.ok("lvim-utils found (palette + highlight)")
     else
-        health.error("lvim-utils not found — the palette and self-theming are unavailable")
+        health.error("lvim-utils not found — required (palette, highlights); the plugin cannot load")
     end
     if pcall(require, "lvim-ui") then
         health.ok("lvim-ui found (:LvimIcons gallery)")
@@ -193,6 +191,13 @@ function M.check()
     local health = vim.health
     health.start("lvim-icons")
     check_deps(health)
+    if not pcall(require, "lvim-utils.colors") then
+        return
+    end
+    config = require("lvim-icons.config")
+    resolve = require("lvim-icons.resolve")
+    svg = require("lvim-icons.svg")
+    highlights = require("lvim-icons.highlights")
     check_config(health)
     check_glyphs(health)
     check_roles(health)

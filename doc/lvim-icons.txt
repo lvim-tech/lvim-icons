@@ -51,10 +51,10 @@ through its `hl`, whose foreground is the image id.
 2. REQUIREMENTS                                    *lvim-icons-requirements*
 
 Neovim >= 0.10 and lvim-utils (palette + highlight engine). lvim-ui is
-optional — it powers the |:LvimIcons| gallery. Icons as images additionally need
-lvim-image (libvips draws the SVGs) and a terminal that shows kitty unicode
-placeholders: kitty or Ghostty — inside tmux or zellij only when they pass
-them through (lvim-image's `tmux_placeholders` / `zellij_placeholders`).
+optional — it powers the |:LvimIcons| gallery. lvim-image is optional too —
+icons as images need it (libvips draws the SVGs) and a terminal that shows
+kitty unicode placeholders: kitty or Ghostty — inside tmux or zellij only when
+they pass them through (lvim-image's `tmux_placeholders` / `zellij_placeholders`).
 
 ==============================================================================
 3. SETUP                                                  *lvim-icons-setup*

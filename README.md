@@ -26,12 +26,14 @@ the terminal cannot show images, every icon is its Nerd glyph as text, whatever 
 
 Requires **Neovim >= 0.10** and [lvim-utils](https://github.com/lvim-tech/lvim-utils) (the palette +
 highlight engine). [lvim-ui](https://github.com/lvim-tech/lvim-ui) is optional — it powers the
-`:LvimIcons` gallery. Icons as images additionally need [lvim-image](https://github.com/lvim-tech/lvim-image)
-(libvips draws the SVGs) and a terminal that shows kitty unicode placeholders: kitty or Ghostty —
-inside tmux or zellij only when they pass them through (lvim-image's `tmux_placeholders` /
+`:LvimIcons` gallery. [lvim-image](https://github.com/lvim-tech/lvim-image) is optional too — icons as
+images need it (libvips draws the SVGs) and a terminal that shows kitty unicode placeholders:
+kitty or Ghostty — inside tmux or zellij only when they pass them through (lvim-image's `tmux_placeholders` /
 `zellij_placeholders`; a stock zellij 0.46 does not).
 
 ## Installation
+
+[lvim-pack](https://github.com/lvim-tech/lvim-pack) reads the plugin's `pack.lua` and installs what it requires by itself; with `vim.pack` or any other manager, list those dependencies yourself.
 
 ### lvim-installer (recommended)
 
