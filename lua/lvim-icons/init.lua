@@ -206,7 +206,11 @@ function M.set_mode(mode)
     end
     config.mode = mode
     vim.api.nvim_exec_autocmds("User", { pattern = "LvimIconsMode", data = { mode = mode, previous = previous } })
-    vim.cmd("redrawstatus! | redrawtabline")
+    -- Not during startup: nothing is on screen yet, and a forced redraw there paints the empty buffer and
+    -- its bars one frame before the editor (or a start screen) is ready.
+    if vim.v.vim_did_enter == 1 then
+        vim.cmd("redrawstatus! | redrawtabline")
+    end
     return true
 end
 
