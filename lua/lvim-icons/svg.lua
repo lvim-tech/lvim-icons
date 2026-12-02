@@ -308,12 +308,10 @@ function M.setup()
         return
     end
     hooked = true
-    local ok, colors = pcall(require, "lvim-utils.colors")
-    if ok and colors.on_change then
-        colors.on_change(function()
-            vim.schedule(M.recolor)
-        end)
-    end
+    local colors = require("lvim-utils.colors")
+    colors.on_change(function()
+        vim.schedule(M.recolor)
+    end)
     vim.api.nvim_create_autocmd({ "ColorScheme", "OptionSet" }, {
         group = vim.api.nvim_create_augroup("LvimIconsSvgRecolor", { clear = true }),
         callback = function(ev)

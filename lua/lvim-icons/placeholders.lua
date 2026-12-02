@@ -207,23 +207,10 @@ function M.setup()
         return
     end
     registered = true
-    local ok_dim, dim = pcall(require, "lvim-utils.dim")
-    if ok_dim and dim.preserve then
-        dim.preserve("^" .. M.HL_PREFIX, { data = true })
-    end
-    local ok_hl, hl = pcall(require, "lvim-utils.highlight")
-    if ok_hl and hl.bind then
-        hl.bind(M.groups)
-    else
-        vim.api.nvim_create_autocmd("ColorScheme", {
-            group = vim.api.nvim_create_augroup("LvimIconsPlaceholdersHl", { clear = true }),
-            callback = function()
-                for name, opts in pairs(M.groups()) do
-                    vim.api.nvim_set_hl(0, name, opts)
-                end
-            end,
-        })
-    end
+    local dim = require("lvim-utils.dim")
+    dim.preserve("^" .. M.HL_PREFIX, { data = true })
+    local hl = require("lvim-utils.highlight")
+    hl.bind(M.groups)
     vim.api.nvim_create_autocmd("VimResized", {
         group = vim.api.nvim_create_augroup("LvimIconsPlaceholders", { clear = true }),
         -- a font (size) change resizes the cells: the terminal reports it as a resize
