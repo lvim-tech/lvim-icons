@@ -6,9 +6,10 @@
 -- what it does to a colour-font glyph), so size and centring are ours to choose.
 --
 -- The SVG is decoded by libvips through lvim-image (an optional dependency — without it this module
--- reports itself unavailable and the resolver stays in nerd mode). Rendered canvases are cached in memory
--- per (file, canvas size, icon size); a change of the terminal's cell size (another font or font size)
--- yields a new key, so stale pixels are never reused.
+-- reports itself unavailable and the resolver stays in nerd mode). Rendered canvases are cached per (file,
+-- canvas size, icon size) in memory AND on disk: rasterising every icon of a start dashboard again on every
+-- start, libvips initialisation included, held the editor back before its first input. A change of the
+-- terminal's cell size, or of the SVG itself, yields a new key, so stale pixels are never reused.
 --
 ---@module "lvim-icons.image"
 
@@ -125,6 +126,54 @@ function M.compose(src, sw, sh, w, h)
     return table.concat(rows)
 end
 
+--- Where the canvas of `path` at `geo` is kept on disk, or nil when the SVG cannot be stat'ed. The name covers
+--- the file's identity (path, size, modification time) and the geometry it was drawn for.
+---@param path string
+---@param geo LvimIconsImageGeometry
+---@return string?
+function M.cache_file(path, geo)
+    local stat = vim.uv.fs_stat(path)
+    if not stat then
+        return nil
+    end
+    local id = ("%s|%d|%d.%d|%dx%d|%d"):format(path, stat.size, stat.mtime.sec, stat.mtime.nsec, geo.w, geo.h, geo.size)
+    return vim.fn.stdpath("cache") .. "/lvim-icons/raster/" .. vim.fn.sha256(id)
+end
+
+--- A canvas read back from disk; nil unless it is exactly as large as `geo` asks for.
+---@param file string
+---@param geo LvimIconsImageGeometry
+---@return string?
+local function load_canvas(file, geo)
+    local handle = io.open(file, "rb")
+    if not handle then
+        return nil
+    end
+    local data = handle:read("*a")
+    handle:close()
+    if data and #data == geo.w * geo.h * 4 then
+        return data
+    end
+end
+
+--- Keep a canvas on disk. Written aside and renamed, so a reader never sees half of one; a cache that cannot
+--- be written only costs the next start the work again.
+---@param file string
+---@param rgba string
+local function store_canvas(file, rgba)
+    pcall(vim.fn.mkdir, vim.fs.dirname(file), "p")
+    local part = ("%s.%d.part"):format(file, vim.uv.os_getpid())
+    local handle = io.open(part, "wb")
+    if not handle then
+        return
+    end
+    local written = handle:write(rgba)
+    handle:close()
+    if not (written and vim.uv.fs_rename(part, file)) then
+        vim.uv.fs_unlink(part)
+    end
+end
+
 --- The RGBA canvas for the SVG at `path`, the icon `geo.size` px square and centred in `geo.w` x `geo.h`.
 ---@param path string
 ---@param geo LvimIconsImageGeometry?  defaults to the current terminal's geometry
@@ -137,6 +186,12 @@ function M.rasterize(path, geo)
     local key = ("%s|%dx%d|%d"):format(path, geo.w, geo.h, geo.size)
     if cache[key] then
         return cache[key]
+    end
+    local file = M.cache_file(path, geo)
+    local stored = file and load_canvas(file, geo)
+    if stored then
+        cache[key] = stored
+        return stored
     end
     local b = backend()
     if not b then
@@ -154,6 +209,9 @@ function M.rasterize(path, geo)
     end
     local rgba = M.compose(res.rgba, res.w, res.h, geo.w, geo.h)
     cache[key] = rgba
+    if file then
+        store_canvas(file, rgba)
+    end
     return rgba
 end
 
@@ -176,7 +234,7 @@ function M.vline(geo, hex, x)
     return row:rep(geo.h)
 end
 
---- Drop every cached canvas (after a theme change rewrote colours, or to free memory).
+--- Drop every canvas held in memory (after a theme change rewrote colours, or to free memory).
 function M.clear()
     cache = {}
 end

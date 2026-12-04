@@ -31,6 +31,9 @@ images need it (libvips draws the SVGs) and a terminal that shows kitty unicode 
 kitty or Ghostty — inside tmux or zellij only when they pass them through (lvim-image's `tmux_placeholders` /
 `zellij_placeholders`; a stock zellij 0.46 does not).
 
+A drawn icon is kept under `stdpath("cache")/lvim-icons/raster`, so libvips runs only for an icon (or a cell
+size) it has not drawn before. The directory can be deleted at any time.
+
 ## Installation
 
 [lvim-pack](https://github.com/lvim-tech/lvim-pack) reads the plugin's `pack.lua` and installs what it requires by itself; with `vim.pack` or any other manager, list those dependencies yourself.

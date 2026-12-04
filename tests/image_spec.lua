@@ -81,3 +81,34 @@ it("draws a real SVG into the exact canvas, centred", function()
     image.rasterize(path, geo)
     eq(before, image.cached(), "a second call is served from the cache")
 end)
+
+describe("lvim-icons.image: the disk cache")
+
+local function svg(body)
+    local path = vim.fn.tempname() .. ".svg"
+    vim.fn.writefile({ body or '<svg viewBox="0 0 16 16"/>' }, path)
+    return path
+end
+
+it("serves a stored canvas without the rasteriser, and only one of the right size", function()
+    local geo = image.geometry_for(9, 25, 0.72)
+    local path = svg()
+    local file = image.cache_file(path, geo)
+    vim.fn.mkdir(vim.fs.dirname(file), "p")
+    local canvas = string.rep("\1", geo.w * geo.h * 4)
+    local handle = assert(io.open(file, "wb"))
+    handle:write(canvas)
+    handle:close()
+    image.clear()
+    eq(canvas, (image.rasterize(path, geo)))
+end)
+
+it("changes the cache name with the file and with the geometry", function()
+    local geo, other = image.geometry_for(9, 25, 0.72), image.geometry_for(10, 25, 0.72)
+    local path = svg()
+    local first = image.cache_file(path, geo)
+    truthy(first ~= image.cache_file(path, other))
+    vim.fn.writefile({ '<svg viewBox="0 0 24 24"><path/></svg>' }, path)
+    truthy(first ~= image.cache_file(path, geo))
+    eq(nil, image.cache_file(path .. ".missing", geo))
+end)
